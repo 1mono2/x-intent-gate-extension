@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>X Intent Gate — 設定</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <header>
+      <p class="kicker">X INTENT GATE</p>
+      <h1>設定</h1>
+      <p>目的の判定にGPT-5.6 Lunaを使います。</p>
+    </header>
+    <section aria-labelledby="api-title">
+      <h2 id="api-title">OpenAI APIキー</h2>
+      <p class="description">このブラウザー内に保存され、Xの利用目的を判定するときだけ使われます。</p>
+      <form id="api-form">
+        <label for="api-key">APIキー</label>
+        <div class="key-row">
+          <input id="api-key" name="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-…">
+          <button class="primary" type="submit">保存</button>
+        </div>
+        <p id="key-status" class="status" role="status"></p>
+      </form>
+      <button id="remove-key" class="danger" type="button" hidden>保存したキーを削除</button>
+    </section>
+  </main>
+  <script src="options.js"></script>
+</body>
+</html>

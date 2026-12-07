@@ -1,0 +1,14 @@
+{
+  "name": "x-intent-gate",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "test:e2e": "playwright test",
+    "test:extension": "node tests/extension-smoke.js",
+    "test:all": "npm test && npm run test:e2e && npm run test:extension"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0"
+  }
+}

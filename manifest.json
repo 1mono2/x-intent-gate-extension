@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "X Intent Gate",
+  "version": "0.3.0",
+  "description": "Xを開く前に目的を確認し、3分間だけ閲覧できるようにします。",
+  "permissions": ["storage"],
+  "host_permissions": ["https://x.com/*", "https://www.x.com/*", "https://api.openai.com/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://x.com/*", "https://www.x.com/*"],
+      "css": ["src/gate.css"],
+      "js": ["src/evaluator.js", "src/content.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "action": {
+    "default_title": "X Intent Gate の利用履歴"
+  },
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
+  "background": {
+    "service_worker": "src/background.js"
+  }
+}
