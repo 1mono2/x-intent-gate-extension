@@ -13,7 +13,23 @@
     set(values) { return new Promise((resolve) => chrome.storage.local.set(values, resolve)); }
   };
 
-  const sendMessage = (message) => new Promise((resolve) => chrome.runtime.sendMessage(message, resolve));
+  function sendMessage(message) {
+    const unavailable = { ok: false, error: "extension_unavailable" };
+    return new Promise((resolve) => {
+      try {
+        const runtime = globalThis.chrome?.runtime;
+        if (!runtime?.sendMessage) {
+          resolve(unavailable);
+          return;
+        }
+        runtime.sendMessage(message, (response) => {
+          resolve(runtime.lastError ? unavailable : response);
+        });
+      } catch {
+        resolve(unavailable);
+      }
+    });
+  }
 
   function nowIso() { return new Date().toISOString(); }
   function makeId() { return `${Date.now()}-${Math.random().toString(16).slice(2)}`; }
@@ -134,6 +150,12 @@
     root.innerHTML = gateMarkup();
 
     const form = root.querySelector("#xig-form");
+    const feedback = root.querySelector("#xig-feedback");
+    const reconnectMessage = "拡張機能に接続できません。Xのタブを再読み込みしてください。";
+    async function requestNavigation(type) {
+      const response = await sendMessage({ type });
+      if (response?.error === "extension_unavailable") feedback.textContent = reconnectMessage;
+    }
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       const values = Object.fromEntries(new FormData(form));
@@ -158,13 +180,14 @@
       submitButton.disabled = false;
       submitButton.textContent = "開く";
       if (!decision?.ok) {
-        const feedback = root.querySelector("#xig-feedback");
         if (decision?.error === "missing_key") {
           feedback.innerHTML = 'APIキーが必要です。<button class="xig-inline-link" id="xig-open-options" type="button">設定</button>';
-          root.querySelector("#xig-open-options").addEventListener("click", () => chrome.runtime.sendMessage({ type: "openOptions" }));
+          root.querySelector("#xig-open-options").addEventListener("click", () => requestNavigation("openOptions"));
         } else if (decision?.error === "invalid_key") {
           feedback.innerHTML = 'APIキーを確認してください。<button class="xig-inline-link" id="xig-open-options" type="button">設定</button>';
-          root.querySelector("#xig-open-options").addEventListener("click", () => chrome.runtime.sendMessage({ type: "openOptions" }));
+          root.querySelector("#xig-open-options").addEventListener("click", () => requestNavigation("openOptions"));
+        } else if (decision?.error === "extension_unavailable") {
+          feedback.textContent = reconnectMessage;
         } else {
           feedback.textContent = "判定できませんでした。もう一度お試しください。";
         }
@@ -179,7 +202,7 @@
       await startSession(result.normalized, false);
     });
 
-    root.querySelector("#xig-history").addEventListener("click", () => chrome.runtime.sendMessage({ type: "openStayFree" }));
+    root.querySelector("#xig-history").addEventListener("click", () => requestNavigation("openStayFree"));
     form.elements.purpose.focus();
   }
 

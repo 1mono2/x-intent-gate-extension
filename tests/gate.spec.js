@@ -33,6 +33,21 @@ test("具体的な入力を承認し、残り時間と終了操作を表示す�
   expect(history[0].status).toBe("completed");
 });
 
+test("拡張機能との接続が切れても再読み込みを案内する", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto("/tests/harness.html");
+  await page.getByRole("textbox", { name: "Xを開く目的" }).fill("DMを送る");
+  await page.evaluate(() => { delete chrome.runtime; });
+  const submit = page.getByRole("button", { name: "開く", exact: true });
+  await submit.click();
+  await expect(submit).toBeEnabled();
+  await expect(page.getByRole("alert")).toContainText("再読み込みしてください");
+  await expect(page.locator("html")).not.toHaveClass(/xig-approved/);
+  await page.screenshot({ path: path.join("test-results", "gate-disconnected.png") });
+  expect(errors).toEqual([]);
+});
+
 test("日次集計の導線からStayFreeを開くよう依頼する", async ({ page }) => {
   await page.goto("/tests/harness.html");
   await page.getByRole("button", { name: "日次集計を見る" }).click();
